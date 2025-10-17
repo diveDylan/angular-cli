@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor Agent 调用平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .input-group textarea,
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group textarea:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .response-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .response-container.show {
+            display: block;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .response-header h3 {
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .response-content {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #333;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            border-radius: 4px;
+            color: #c62828;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .examples {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .examples h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .examples ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .examples li {
+            padding: 8px 0;
+            color: #555;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .examples li:hover {
+            color: #667eea;
+        }
+
+        .examples li:before {
+            content: "💡 ";
+            margin-right: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Cursor Agent 调用平台</h1>
+            <p>使用 AI 助手完成您的编程任务</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label for="apiKey">API Key</label>
+                <input type="password" id="apiKey" placeholder="输入您的 Cursor API Key">
+            </div>
+
+            <div class="input-group">
+                <label for="prompt">请描述您的需求</label>
+                <textarea id="prompt" placeholder="例如：帮我创建一个 React 组件，用于显示用户列表..."></textarea>
+            </div>
+
+            <div class="examples">
+                <h4>示例任务 (点击填充)</h4>
+                <ul>
+                    <li onclick="fillExample('帮我创建一个 Python 函数，用于计算斐波那契数列')">创建斐波那契函数</li>
+                    <li onclick="fillExample('写一个 JavaScript 函数来验证邮箱格式')">邮箱格式验证</li>
+                    <li onclick="fillExample('生成一个响应式的登录页面 HTML/CSS')">创建登录页面</li>
+                    <li onclick="fillExample('帮我优化这段代码的性能')">代码性能优化</li>
+                </ul>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" id="submitBtn" onclick="submitRequest()">
+                    🚀 发送请求
+                </button>
+                <button class="btn btn-secondary" onclick="clearForm()">
+                    🗑️ 清除
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AI 正在思考中...</p>
+            </div>
+
+            <div class="error" id="error"></div>
+
+            <div class="response-container" id="responseContainer">
+                <div class="response-header">
+                    <h3>AI 响应结果</h3>
+                    <span class="status-badge status-success" id="statusBadge">成功</span>
+                </div>
+                <div class="response-content" id="responseContent"></div>
+            </div>
+        </div>
+
+        <div class="card" style="background: rgba(255,255,255,0.95);">
+            <h3 style="margin-bottom: 15px; color: #333;">📝 使用说明</h3>
+            <ol style="line-height: 2; color: #555; padding-left: 20px;">
+                <li>在上方输入您的 Cursor API Key（第一次使用会保存到本地）</li>
+                <li>描述您想要 AI 完成的任务</li>
+                <li>点击"发送请求"按钮</li>
+                <li>等待 AI 处理并查看结果</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // 从本地存储加载 API Key
+        window.addEventListener('load', () => {
+            const savedKey = localStorage.getItem('cursorApiKey');
+            if (savedKey) {
+                document.getElementById('apiKey').value = savedKey;
+            }
+        });
+
+        function fillExample(text) {
+            document.getElementById('prompt').value = text;
+        }
+
+        function clearForm() {
+            document.getElementById('prompt').value = '';
+            document.getElementById('responseContainer').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+        }
+
+        async function submitRequest() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const prompt = document.getElementById('prompt').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const responseContainer = document.getElementById('responseContainer');
+            const responseContent = document.getElementById('responseContent');
+            const errorDiv = document.getElementById('error');
+            const statusBadge = document.getElementById('statusBadge');
+
+            // 验证输入
+            if (!apiKey) {
+                showError('请输入 API Key');
+                return;
+            }
+
+            if (!prompt) {
+                showError('请输入您的需求描述');
+                return;
+            }
+
+            // 保存 API Key 到本地
+            localStorage.setItem('cursorApiKey', apiKey);
+
+            // 显示加载状态
+            submitBtn.disabled = true;
+            loading.classList.add('show');
+            errorDiv.classList.remove('show');
+            responseContainer.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/cursor-agent', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        apiKey: apiKey,
+                        prompt: prompt
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '请求失败');
+                }
+
+                // 显示成功结果
+                responseContent.textContent = data.response || '没有返回内容';
+                responseContainer.classList.add('show');
+                statusBadge.textContent = '成功';
+                statusBadge.className = 'status-badge status-success';
+
+            } catch (error) {
+                showError(error.message || '请求失败，请检查网络连接或 API Key 是否正确');
+                statusBadge.textContent = '失败';
+                statusBadge.className = 'status-badge status-error';
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.classList.add('show');
+        }
+
+        // 支持回车键提交（Ctrl+Enter）
+        document.getElementById('prompt').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                submitRequest();
+            }
+        });
+    </script>
+</body>
+</html>
